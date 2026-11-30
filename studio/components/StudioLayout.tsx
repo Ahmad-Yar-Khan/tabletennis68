@@ -21,6 +21,27 @@ const MobileViewportFix = createGlobalStyle`
     overflow: hidden;
     overscroll-behavior: none;
   }
+
+  /*
+   * Keep the Publish bar pinned to the bottom of the screen on phones.
+   * On narrow screens Sanity "collapses" the panes: the whole pane list scrolls instead of the
+   * form, and the footer is only sticky inside a one-screen-tall box, so it scrolls away with it.
+   * Here we fix the footer to the viewport and add a spacer after the form so the last field
+   * can still be scrolled above the bar. Desktop (not collapsed) is unaffected.
+   */
+  [data-ui='PaneLayout'][data-collapsed] [data-testid='pane-footer']:not([hidden]) {
+    position: fixed !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-shadow: 0 -1px 0 var(--card-border-color, rgba(0, 0, 0, 0.12));
+  }
+
+  [data-ui='PaneLayout'][data-collapsed] [data-testid='document-panel-scroller']::after {
+    content: '';
+    display: block;
+    height: calc(6rem + env(safe-area-inset-bottom));
+  }
 `
 
 export function StudioLayout(props: LayoutProps) {

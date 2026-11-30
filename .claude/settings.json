@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -o \"document-panel-scroller.\\\\{0,300\\\\}\" PaneContainer-6oIFUJJA.js)",
+      "Bash(grep -o \".\\\\{300\\\\}DocumentStatusBar.\\\\{0,300\\\\}\" PaneContainer-6oIFUJJA.js)",
+      "Bash(grep -o \"const Scroller[^;]\\\\{0,600\\\\}\" PaneContainer-6oIFUJJA.js)",
+      "Bash(grep -n \"PaneLayout, {\" structureTool-D_PBOxXM.js)",
+      "Bash(grep -n \"data-collapsed\\\\|StyledPaneLayout\\\\|const Root\\\\$1 = \" structureTool-D_PBOxXM.js)"
+    ]
+  }
+}
