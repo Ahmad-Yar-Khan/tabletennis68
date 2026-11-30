@@ -1,5 +1,6 @@
 import {PackageIcon} from '@sanity/icons/Package'
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {ReferenceSelectInput} from '../../components/ReferenceSelectInput'
 import {formatPrice} from '../../lib/formatPrice'
 import {altField} from '../objects/imageWithAlt'
 import {simpleBlock} from '../objects/simpleBlock'
@@ -42,6 +43,7 @@ export const product = defineType({
       type: 'reference',
       group: 'basics',
       to: [{type: 'category'}],
+      components: {input: ReferenceSelectInput},
       description: 'Which section of the shop this product appears in, e.g. Blades or Rubbers.',
       validation: (rule) => rule.required().error('Please choose a category.'),
     }),
@@ -51,6 +53,7 @@ export const product = defineType({
       type: 'reference',
       group: 'basics',
       to: [{type: 'brand'}],
+      components: {input: ReferenceSelectInput},
       description: 'Who makes it, e.g. Butterfly or DHS. Leave empty if there is no brand.',
     }),
     defineField({

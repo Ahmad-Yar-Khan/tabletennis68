@@ -6,6 +6,7 @@ export default defineCliConfig({
     dataset: process.env.SANITY_STUDIO_DATASET || 'production',
   },
   deployment: {
+    appId: 'j95ieltoielvh5fee3c983cn',
     autoUpdates: true,
   },
 })

@@ -13,14 +13,14 @@ export const altField = defineField({
   title: 'Describe this photo',
   type: 'string',
   description:
-    'A short description for blind visitors and Google, e.g. "Butterfly Viscaria blade, front view".',
+    'Optional. A short description for blind visitors and Google, e.g. "Butterfly Viscaria blade, front view". If left empty, the product or brand name is used.',
   validation: (rule) =>
     rule
       .required()
-      .error('Please describe the photo in a few words. It helps blind visitors and Google.'),
+      .warning('Tip: a few words describing the photo help blind visitors and Google. You can still publish without it.'),
 })
 
-/** An image field with hotspot (choose the focus point) and a required alt text. */
+/** An image field with hotspot (choose the focus point) and an optional alt text (warns if empty). */
 export function imageWithAlt({name, title, description, required = false}: ImageFieldOptions) {
   return defineField({
     name,

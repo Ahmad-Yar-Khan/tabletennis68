@@ -3,6 +3,7 @@ import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './structure'
+import {StudioLayout} from './components/StudioLayout'
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
@@ -25,6 +26,12 @@ export default defineConfig({
   dataset,
 
   plugins: [structureTool({structure}), visionTool()],
+
+  studio: {
+    components: {
+      layout: StudioLayout,
+    },
+  },
 
   schema: {
     types: schemaTypes,
