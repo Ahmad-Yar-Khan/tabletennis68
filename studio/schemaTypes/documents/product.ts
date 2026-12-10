@@ -32,7 +32,7 @@ export const product = defineType({
       type: 'slug',
       group: 'basics',
       description:
-        'The end of this product’s link (tabletennis68.com/product/...). Click "Generate" to make it from the name.',
+        'The end of this product’s link (tabletennis68.pages.dev/product/...). Click "Generate" to make it from the name.',
       options: {source: 'name', maxLength: 96},
       validation: (rule) =>
         rule.required().error('Please click "Generate" to create the web address.'),

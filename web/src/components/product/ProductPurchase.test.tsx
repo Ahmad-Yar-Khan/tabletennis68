@@ -13,7 +13,9 @@ vi.mock("@/components/enquiry/EnquiryProvider", () => ({
 
 const NUMBER = "923001234567";
 
-const product = (overrides: Partial<PurchaseProduct> = {}): PurchaseProduct => ({
+const product = (
+  overrides: Partial<PurchaseProduct> = {},
+): PurchaseProduct => ({
   _id: "p1",
   name: "Butterfly Viscaria",
   slug: "viscaria",
@@ -72,7 +74,7 @@ describe("ProductPurchase: in stock, no options", () => {
         "Qty: 1",
         "Price: Rs 30,000",
         "",
-        "https://tabletennis68.com/product/viscaria/",
+        "https://tabletennis68.pages.dev/product/viscaria/",
       ].join("\n"),
     );
   });
@@ -96,7 +98,9 @@ describe("ProductPurchase: in stock, no options", () => {
 
     expect(screen.getByText("Total Rs 60,000")).toBeTruthy();
     const link = screen.getByRole("link", { name: /order on whatsapp/i });
-    expect(waMessage(link)).toContain("Qty: 2\nPrice: Rs 30,000 each (Rs 60,000)");
+    expect(waMessage(link)).toContain(
+      "Qty: 2\nPrice: Rs 30,000 each (Rs 60,000)",
+    );
   });
 
   it("does not let the quantity go below 1", () => {
@@ -109,7 +113,9 @@ describe("ProductPurchase: in stock, no options", () => {
     const user = userEvent.setup();
     render(<ProductPurchase product={product()} whatsappNumber={NUMBER} />);
 
-    await user.click(screen.getByRole("button", { name: /add to order list/i }));
+    await user.click(
+      screen.getByRole("button", { name: /add to order list/i }),
+    );
 
     expect(getEnquirySnapshot().items).toEqual([
       {
@@ -133,12 +139,16 @@ describe("ProductPurchase: with options", () => {
   it("disables ordering until every option is chosen, with a hint", () => {
     render(<ProductPurchase product={withOptions} whatsappNumber={NUMBER} />);
 
-    expect(screen.queryByRole("link", { name: /order on whatsapp/i })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /order on whatsapp/i }),
+    ).toBeNull();
     const order = screen.getByRole("button", { name: /order on whatsapp/i });
     const add = screen.getByRole("button", { name: /add to order list/i });
     expect((order as HTMLButtonElement).disabled).toBe(true);
     expect((add as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Select handle and thickness to order.")).toBeTruthy();
+    expect(
+      screen.getByText("Select handle and thickness to order."),
+    ).toBeTruthy();
   });
 
   it("updates the hint as options are chosen", async () => {
@@ -148,7 +158,9 @@ describe("ProductPurchase: with options", () => {
     await user.click(screen.getByRole("radio", { name: "ST" }));
 
     expect(screen.getByText("Select thickness to order.")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /order on whatsapp/i })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /order on whatsapp/i }),
+    ).toBeNull();
   });
 
   it("enables WhatsApp with the chosen options once all are selected", async () => {
@@ -171,7 +183,9 @@ describe("ProductPurchase: with options", () => {
 
     await user.click(screen.getByRole("radio", { name: "AN" }));
     await user.click(screen.getByRole("radio", { name: "1.8" }));
-    await user.click(screen.getByRole("button", { name: /add to order list/i }));
+    await user.click(
+      screen.getByRole("button", { name: /add to order list/i }),
+    );
 
     expect(getEnquirySnapshot().items[0].options).toEqual([
       { name: "Handle", value: "AN" },
@@ -205,7 +219,9 @@ describe("ProductPurchase: out of stock", () => {
 
     const link = screen.getByRole("link", { name: /ask about restock/i });
     expect(waMessage(link)).toMatch(/^Hi! Is this coming back in stock\?/);
-    expect(screen.queryByRole("link", { name: /order on whatsapp/i })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /order on whatsapp/i }),
+    ).toBeNull();
   });
 
   it("hides the quantity stepper and the add-to-list button", () => {
@@ -216,7 +232,9 @@ describe("ProductPurchase: out of stock", () => {
       />,
     );
     expect(screen.queryByRole("group", { name: /quantity/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /add to order list/i })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /add to order list/i }),
+    ).toBeNull();
   });
 });
 

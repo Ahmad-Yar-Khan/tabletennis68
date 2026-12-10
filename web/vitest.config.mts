@@ -10,7 +10,7 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
-    env: { NEXT_PUBLIC_SITE_URL: "https://tabletennis68.com" },
+    env: { NEXT_PUBLIC_SITE_URL: "https://tabletennis68.pages.dev" },
     restoreMocks: true,
   },
 });

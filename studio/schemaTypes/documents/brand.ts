@@ -20,7 +20,7 @@ export const brand = defineType({
       title: 'Web address',
       type: 'slug',
       description:
-        'The end of this brand’s link (tabletennis68.com/brand/...). Click "Generate" to make it from the name.',
+        'The end of this brand’s link (tabletennis68.pages.dev/brand/...). Click "Generate" to make it from the name.',
       options: {source: 'name', maxLength: 96},
       validation: (rule) =>
         rule.required().error('Please click "Generate" to create the web address.'),

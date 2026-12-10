@@ -30,5 +30,14 @@
     "eslint": "^10.15.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@module-federation/dts-plugin": {
+      "ws": "^8.23.1"
+    },
+    "@vercel/frameworks": {
+      "js-yaml": "^3.15.2",
+      "smol-toml": "^1.9.1"
+    }
   }
 }

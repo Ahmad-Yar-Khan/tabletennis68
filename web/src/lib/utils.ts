@@ -15,10 +15,10 @@ export function cn(...inputs: ClassValue[]): string {
 
 /** Public site origin, without a trailing slash. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://tabletennis68.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://tabletennis68.pages.dev"
 ).replace(/\/+$/, "");
 
-/** Turns a site path ("/shop/") into a full URL ("https://tabletennis68.com/shop/"). */
+/** Turns a site path ("/shop/") into a full URL ("https://tabletennis68.pages.dev/shop/"). */
 export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }

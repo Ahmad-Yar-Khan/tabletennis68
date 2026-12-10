@@ -106,7 +106,7 @@ Studio must be owner-friendly: a clear desk structure (Products, Categories, Bra
 - Out-of-stock products show the button as "Ask about restock" with a matching message.
 - The enquiry list message lists every item (name, options, qty, price) plus an estimated total, and ends with a note that delivery charges will be confirmed.
 - Floating WhatsApp button on every page with a general greeting message.
-- The site URL comes from `NEXT_PUBLIC_SITE_URL` (default `https://tabletennis68.com`).
+- The site URL comes from `NEXT_PUBLIC_SITE_URL` (default `https://tabletennis68.pages.dev`).
 
 ## Design direction
 

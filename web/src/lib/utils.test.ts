@@ -3,13 +3,13 @@ import { absoluteUrl, cn, productPath, SITE_URL } from "./utils";
 
 describe("SITE_URL / absoluteUrl", () => {
   it("has no trailing slash", () => {
-    expect(SITE_URL).toBe("https://tabletennis68.com");
+    expect(SITE_URL).toBe("https://tabletennis68.pages.dev");
   });
 
   it("joins paths with or without a leading slash", () => {
-    expect(absoluteUrl("/shop/")).toBe("https://tabletennis68.com/shop/");
-    expect(absoluteUrl("shop/")).toBe("https://tabletennis68.com/shop/");
-    expect(absoluteUrl()).toBe("https://tabletennis68.com/");
+    expect(absoluteUrl("/shop/")).toBe("https://tabletennis68.pages.dev/shop/");
+    expect(absoluteUrl("shop/")).toBe("https://tabletennis68.pages.dev/shop/");
+    expect(absoluteUrl()).toBe("https://tabletennis68.pages.dev/");
   });
 });
 

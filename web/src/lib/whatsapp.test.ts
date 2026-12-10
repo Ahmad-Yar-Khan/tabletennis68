@@ -58,7 +58,7 @@ describe("productOrderMessage", () => {
         "Qty: 1",
         "Price: Rs 30,000",
         "",
-        "https://tabletennis68.com/product/viscaria/",
+        "https://tabletennis68.pages.dev/product/viscaria/",
       ].join("\n"),
     );
   });
@@ -103,7 +103,7 @@ describe("restockMessage", () => {
         "*DHS Hurricane 3*",
         "Thickness: 2.15",
         "",
-        "https://tabletennis68.com/product/hurricane-3/",
+        "https://tabletennis68.pages.dev/product/hurricane-3/",
       ].join("\n"),
     );
   });
