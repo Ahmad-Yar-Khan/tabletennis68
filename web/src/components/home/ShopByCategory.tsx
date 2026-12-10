@@ -37,15 +37,17 @@ export function ShopByCategory({ categories }: { categories: Category[] }) {
                 href={`/category/${category.slug}/`}
                 className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white shadow-card transition-transform duration-300 ease-out after:pointer-events-none after:absolute after:inset-0 after:rounded-card after:opacity-0 after:shadow-lift after:transition-opacity after:duration-300 hover:-translate-y-1 hover:after:opacity-100"
               >
-                <div className="relative aspect-[3/2] overflow-hidden sm:aspect-[4/3]">
+                {/* Fixed height (not an aspect ratio) so every tile's picture is the same size,
+                    including the full-width tile on phones. */}
+                <div className="relative h-32 overflow-hidden sm:h-40 lg:h-48">
                   {hasImage(category.image) ? (
-                    // Whole photo (not cropped), since category photos are square product shots on white.
+                    // Whole photo with breathing room (not cropped): category photos are product shots on white.
                     <SanityImage
                       image={category.image}
-                      width={320}
-                      sizes="(min-width: 640px) 300px, 60vw"
+                      width={200}
+                      sizes="(min-width: 1024px) 160px, (min-width: 640px) 128px, 104px"
                       fallbackAlt={category.name}
-                      className="absolute inset-0 size-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                      className="absolute inset-0 size-full object-contain p-3 transition-transform duration-500 group-hover:scale-105 sm:p-4"
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center bg-blush text-crimson">

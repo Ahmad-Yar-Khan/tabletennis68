@@ -112,11 +112,12 @@ function ActionTile({
         >
           <span className="skew-x-6">{icon}</span>
         </span>
-        <span className="min-w-0 flex-1">
+        {/* sm:self-stretch keeps the text inside the tile in the column layout; long emails wrap rather than overflow. */}
+        <span className="min-w-0 flex-1 sm:self-stretch">
           <span className="block font-display text-2xl leading-tight font-extrabold uppercase italic sm:text-3xl">
             {label}
           </span>
-          <span className="block truncate font-medium">{value}</span>
+          <span className="block font-medium wrap-anywhere">{value}</span>
           <span className={cn("mt-0.5 block text-sm", t.hint)}>{hint}</span>
         </span>
         <ArrowUpRight
