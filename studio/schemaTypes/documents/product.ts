@@ -1,5 +1,6 @@
 import {PackageIcon} from '@sanity/icons/Package'
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {MultiImageUploadInput} from '../../components/MultiImageUploadInput'
 import {ReferenceSelectInput} from '../../components/ReferenceSelectInput'
 import {formatPrice} from '../../lib/formatPrice'
 import {altField} from '../objects/imageWithAlt'
@@ -94,7 +95,8 @@ export const product = defineType({
       type: 'array',
       group: 'photos',
       description:
-        'Add at least one photo. The first photo is the main one shown in the shop. Drag photos to change the order.',
+        'Add at least one photo. Tap "Upload photos" to pick several at once. The first photo is the main one shown in the shop. Drag photos to change the order.',
+      components: {input: MultiImageUploadInput},
       of: [
         defineArrayMember({
           type: 'image',
