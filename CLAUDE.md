@@ -73,7 +73,7 @@ This file gives you (Claude Code) the full context for this project. Read it bef
 - `sortOrder` (number, optional)
 
 **category**: `name`, `slug`, `image`, `description`, `order`
-Default categories: Rackets, Blades, Rubbers, Balls, Grips & Accessories, Shoes, Bags & Cases, Tables & Nets.
+Categories (kept deliberately to three): Blades, Rubbers, Accessories. Everything that is not a blade or rubber (rackets, balls, grips, shoes, bags, tables, nets…) goes in Accessories.
 
 **brand**: `name`, `slug`, `logo` (optional)
 Examples: Butterfly, DHS, Stiga, Yasaka, Nittaku, Donic, Joola, Tibhar, Xiom, 729 Friendship.

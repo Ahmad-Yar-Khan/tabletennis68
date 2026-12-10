@@ -1,5 +1,5 @@
 /**
- * Adds one dummy product (with a picture) to every category except Blades, so the home page,
+ * Adds one dummy product (with a picture) to Rubbers and Accessories, so the home page,
  * shop and category pages show the full range while real products are still being added.
  *
  * Run from the studio/ folder:
@@ -53,7 +53,7 @@ type Dummy = {
 const dummies: Dummy[] = [
   {
     name: 'Sample All-Round Racket',
-    category: 'rackets',
+    category: 'accessories',
     art: 'racket',
     price: 4500,
     featured: true,
@@ -78,7 +78,7 @@ const dummies: Dummy[] = [
   },
   {
     name: 'Sample 3-Star Balls',
-    category: 'balls',
+    category: 'accessories',
     art: 'ball',
     price: 1800,
     isNew: true,
@@ -89,7 +89,7 @@ const dummies: Dummy[] = [
   },
   {
     name: 'Sample Edge Tape & Cleaner Kit',
-    category: 'grips-and-accessories',
+    category: 'accessories',
     art: 'grip',
     price: 1500,
     isNew: true,
@@ -100,7 +100,7 @@ const dummies: Dummy[] = [
   },
   {
     name: 'Sample Court Shoes',
-    category: 'shoes',
+    category: 'accessories',
     art: 'shoe',
     price: 14000,
     featured: true,
@@ -111,7 +111,7 @@ const dummies: Dummy[] = [
   },
   {
     name: 'Sample Racket Case',
-    category: 'bags-and-cases',
+    category: 'accessories',
     art: 'bag',
     price: 2500,
     salePrice: 1999,
@@ -123,7 +123,7 @@ const dummies: Dummy[] = [
   },
   {
     name: 'Sample Indoor Table',
-    category: 'tables-and-nets',
+    category: 'accessories',
     art: 'table',
     price: 145000,
     featured: true,

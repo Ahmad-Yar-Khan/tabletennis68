@@ -38,14 +38,9 @@ const block = (text: string) => ({
 // ---------------------------------------------------------------------------
 
 const categories = [
-  {name: 'Rackets', description: 'Ready-to-play rackets for beginners, club players and schools.'},
   {name: 'Blades', description: 'Wood and carbon blades for building your own custom racket.'},
   {name: 'Rubbers', description: 'Offensive, all-round and defensive rubbers in red and black.'},
-  {name: 'Balls', description: 'Competition 3-star and training balls in multi-packs.'},
-  {name: 'Grips & Accessories', description: 'Edge tape, cleaners, glue, grips and other essentials.'},
-  {name: 'Shoes', description: 'Lightweight indoor shoes with grip made for table tennis.'},
-  {name: 'Bags & Cases', description: 'Racket cases and kit bags to protect your equipment.'},
-  {name: 'Tables & Nets', description: 'Indoor tables and net sets for home, club and school.'},
+  {name: 'Accessories', description: 'Rackets, balls, grips, edge tape, shoes, bags, tables and other essentials.'},
 ].map((c, index) => ({
   _id: `category-${slugify(c.name)}`,
   _type: 'category',
@@ -92,7 +87,7 @@ const demoProducts: DemoProduct[] = [
   // Rackets
   {
     name: 'Butterfly Timo Boll Platinum Racket',
-    category: 'Rackets',
+    category: 'Accessories',
     brand: 'Butterfly',
     price: 9500,
     salePrice: 8500,
@@ -108,7 +103,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     name: 'DHS 4-Star Hurricane Racket',
-    category: 'Rackets',
+    category: 'Accessories',
     brand: 'DHS',
     price: 4800,
     isNew: true,
@@ -123,7 +118,7 @@ const demoProducts: DemoProduct[] = [
   },
   {
     name: 'Stiga Pro Carbon+ Racket',
-    category: 'Rackets',
+    category: 'Accessories',
     brand: 'Stiga',
     price: 12500,
     featured: true,
@@ -262,7 +257,7 @@ const demoProducts: DemoProduct[] = [
   // Balls
   {
     name: 'Nittaku Premium 40+ 3-Star Balls',
-    category: 'Balls',
+    category: 'Accessories',
     brand: 'Nittaku',
     price: 2200,
     featured: true,
@@ -279,7 +274,7 @@ const demoProducts: DemoProduct[] = [
   // Grips & Accessories
   {
     name: 'Donic Edge Tape 12 mm',
-    category: 'Grips & Accessories',
+    category: 'Accessories',
     brand: 'Donic',
     price: 900,
     shortDescription: 'Protects the edges of your blade and rubbers from knocks. 5 m roll.',
@@ -291,7 +286,7 @@ const demoProducts: DemoProduct[] = [
   // Shoes
   {
     name: 'Butterfly Lezoline Rifones Shoes',
-    category: 'Shoes',
+    category: 'Accessories',
     brand: 'Butterfly',
     price: 22000,
     isNew: true,
@@ -309,7 +304,7 @@ const demoProducts: DemoProduct[] = [
   // Bags & Cases
   {
     name: 'Joola Double Racket Case',
-    category: 'Bags & Cases',
+    category: 'Accessories',
     brand: 'Joola',
     price: 2500,
     salePrice: 1999,
@@ -325,7 +320,7 @@ const demoProducts: DemoProduct[] = [
   // Tables & Nets
   {
     name: 'Joola Inside 15 Indoor Table',
-    category: 'Tables & Nets',
+    category: 'Accessories',
     brand: 'Joola',
     price: 165000,
     isNew: true,
