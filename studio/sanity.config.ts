@@ -46,7 +46,6 @@ export default defineConfig({
           category: {_type: 'reference', _ref: categoryId},
           inStock: true,
           featured: false,
-          isNew: false,
         }),
       },
     ],

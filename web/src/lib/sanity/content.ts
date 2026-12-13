@@ -22,9 +22,11 @@ import { siteContentQuery } from "./queries";
  */
 
 const RELATED_LIMIT = 8;
+/** How many of the most recently added products count as new arrivals (and get the "New" badge). */
+const NEW_ARRIVALS_LIMIT = 8;
 
-/** A product as returned by `siteContentQuery`: card fields + detail fields. */
-type ProductResult = ProductListItem &
+/** A product as returned by `siteContentQuery`: card fields + detail fields. `isNew` is worked out here. */
+type ProductResult = Omit<ProductListItem, "isNew"> &
   Omit<ProductDetail, keyof ProductListItem | "related"> & {
     categoryId: string | null;
   };
@@ -43,6 +45,8 @@ type ProductExtras = Omit<ProductDetail, keyof ProductListItem | "related">;
 export type SiteContent = {
   /** Card data for listings, in the owner's order (same shape as before). */
   products: ProductListItem[];
+  /** The most recently added products, newest first. No toggle: every new product lands here. */
+  newArrivals: ProductListItem[];
   categories: Category[];
   brands: Brand[];
   banners: Banner[];
@@ -51,18 +55,33 @@ export type SiteContent = {
   productsBySlug: Map<string, ProductDetail>;
 };
 
+/** IDs of the newest products by the date they were first added in the Studio. */
+function newestProductIds(products: ProductResult[]): Set<string> {
+  return new Set(
+    [...products]
+      .sort((a, b) => b._createdAt.localeCompare(a._createdAt))
+      .slice(0, NEW_ARRIVALS_LIMIT)
+      .map((p) => p._id),
+  );
+}
+
 function buildContent(result: SiteContentResult): SiteContent {
   const cards: ProductListItem[] = [];
   const extras: ProductExtras[] = [];
   const categoryIds: (string | null)[] = [];
+  const newIds = newestProductIds(result.products);
 
   for (const product of result.products) {
     const { categoryId, images, description, options, specs, ...card } =
       product;
-    cards.push(card);
+    cards.push({ ...card, isNew: newIds.has(card._id) });
     extras.push({ images, description, options, specs });
     categoryIds.push(categoryId);
   }
+
+  const newArrivals = cards
+    .filter((card) => card.isNew)
+    .sort((a, b) => b._createdAt.localeCompare(a._createdAt));
 
   // Related = other products in the same category, in the owner's order, max 8
   // (what the old per-product GROQ sub-query returned).
@@ -79,6 +98,7 @@ function buildContent(result: SiteContentResult): SiteContent {
 
   return {
     products: cards,
+    newArrivals,
     categories: result.categories,
     brands: result.brands,
     banners: result.banners,

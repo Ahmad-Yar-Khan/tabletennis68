@@ -52,6 +52,7 @@ export type ProductListItem = {
   salePrice: number | null;
   inStock: boolean;
   featured: boolean;
+  /** One of the most recently added products (not stored in Sanity; set in lib/sanity/content.ts). */
   isNew: boolean;
   sortOrder: number | null;
   category: CategoryRef | null;

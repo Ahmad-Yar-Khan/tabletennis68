@@ -28,7 +28,7 @@ const productFilter = /* groq */ `_type == "product" && defined(slug.current)`;
 /** Owner's sort order first (empty = last), then newest first. */
 const productOrder = /* groq */ `order(coalesce(sortOrder, 999999) asc, _createdAt desc)`;
 
-/** → ProductListItem */
+/** → ProductListItem (except `isNew`, which content.ts works out from `_createdAt`) */
 const productCardFields = /* groq */ `
   _id,
   _createdAt,
@@ -39,7 +39,6 @@ const productCardFields = /* groq */ `
   salePrice,
   "inStock": coalesce(inStock, true),
   "featured": coalesce(featured, false),
-  "isNew": coalesce(isNew, false),
   sortOrder,
   "category": category->{ name, "slug": slug.current },
   "brand": brand->{ name, "slug": slug.current },

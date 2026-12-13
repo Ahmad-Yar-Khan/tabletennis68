@@ -9,10 +9,17 @@
  *   publishing. Pass --publish to publish straight away.
  * - _id is "import-<handle>", so re-running skips products that already exist.
  *   Pass --replace to overwrite them (this discards edits made in Studio).
+ * - --file <path> reads a saved /products.json response instead of downloading (use it when
+ *   Shopify keeps answering 429 "rate limited").
+ * - A product whose name matches one already in Sanity (any id) is skipped, so nothing is duplicated.
+ * - --draft-over-matches: when a product loosely matches an existing one (e.g. "Viscaria - FL Blade"
+ *   vs "Butterfly Viscaria Blade"), the imported data becomes a DRAFT of the existing product
+ *   instead of a new product. Its web address, Featured and Sort order are kept.
  * - --dry-run prints what would be imported without writing anything.
  * - The category and brand must already exist (ids "category-<slug>" and "brand-<slug>",
  *   as created by scripts/seed.ts). A missing brand is created automatically.
  */
+import {readFileSync} from 'node:fs'
 import {getCliClient} from 'sanity/cli'
 
 const client = getCliClient({apiVersion: '2025-02-19'})
@@ -28,12 +35,20 @@ const option = (name: string) => {
   return i >= 0 ? argv[i + 1] : undefined
 }
 const collectionUrl = argv.find((a) => a.startsWith('http'))
+/** A saved /products.json response, used instead of downloading (avoids Shopify rate limits). */
+const filePath = option('file')
 const categoryName = option('category')
 const brandName = option('brand')
 const dryRun = flag('dry-run')
 const publish = flag('publish')
 const replace = flag('replace')
 const withImages = !flag('no-images')
+const draftOverMatches = flag('draft-over-matches')
+
+/** Words ignored by the loose name match. "cs" (penhold) is NOT ignored: CS and FL are different products. */
+const LOOSE_STOP_WORDS = new Set(
+  'butterfly yasaka stiga blade table tennis the ping pong racket bat original new fl st an'.split(' '),
+)
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -164,9 +179,9 @@ async function uploadImage(src: string, filename: string) {
 // ---------------------------------------------------------------------------
 
 async function run() {
-  if (!collectionUrl || !categoryName) {
+  if ((!collectionUrl && !filePath) || !categoryName) {
     console.error(
-      'Usage: npx sanity exec scripts/import-shopify.ts --with-user-token -- <collection-url> --category Blades [--brand Stiga] [--dry-run] [--publish] [--replace] [--no-images]',
+      'Usage: npx sanity exec scripts/import-shopify.ts --with-user-token -- (<collection-url> | --file <products.json>) --category Blades [--brand Stiga] [--dry-run] [--publish] [--replace] [--no-images]',
     )
     process.exit(1)
   }
@@ -175,9 +190,50 @@ async function run() {
   const category = await client.fetch(`*[_id == $id][0]{_id}`, {id: categoryId})
   if (!category) throw new Error(`Category "${categoryId}" not found in Sanity. Run the seed script or create it first.`)
 
-  console.log(`Fetching ${collectionUrl} ...`)
-  const products = await fetchCollection(collectionUrl)
+  let products: ShopifyProduct[]
+  if (filePath) {
+    console.log(`Reading ${filePath} ...`)
+    products = (JSON.parse(readFileSync(filePath, 'utf8')) as {products: ShopifyProduct[]}).products
+  } else {
+    console.log(`Fetching ${collectionUrl} ...`)
+    products = await fetchCollection(collectionUrl!)
+  }
   console.log(`Found ${products.length} product(s).\n`)
+
+  // Same product already in Sanity under another id (e.g. added by hand or by import-butterfly)?
+  // Matched on the name with symbols/case ignored. Those are skipped so nothing is duplicated.
+  const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const allProducts = await client.fetch<{_id: string; name: string}[]>(
+    `*[_type == "product" && defined(name)]{_id, name}`,
+    {},
+    {perspective: 'raw'},
+  )
+  const existingNames = new Map(
+    allProducts.map((d) => [nameKey(d.name), d._id.replace(/^drafts\./, '')]),
+  )
+
+  // --draft-over-matches: a looser name match (brand, "blade", "table tennis", "FL", text after
+  // "–" or "|" ignored). A match gets the imported data as a DRAFT on the existing product, so
+  // the live page only changes when the owner publishes, and its web address stays the same.
+  const looseKey = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[®™]/g, '')
+      .replace(/\(.*?\)/g, ' ')
+      .split(/[–—|]/)[0]
+      .replace(/[^a-z0-9]+/g, ' ')
+      .split(' ')
+      .filter((w) => w && !LOOSE_STOP_WORDS.has(w))
+      .join(' ')
+  const looseMatches = new Map<string, string[]>()
+  const draftIds = new Set(allProducts.filter((d) => d._id.startsWith('drafts.')).map((d) => d._id))
+  for (const d of allProducts) {
+    if (d._id.startsWith('drafts.')) continue
+    const k = looseKey(d.name)
+    looseMatches.set(k, [...(looseMatches.get(k) ?? []), d._id])
+  }
+  /** Existing products that got a draft in this run, so a second store product can't overwrite it. */
+  const draftedOver = new Map<string, string>()
 
   const existing = new Set(
     // 'raw' so drafts are included (the default perspective only returns published docs).
@@ -187,7 +243,14 @@ async function run() {
       {perspective: 'raw'},
     ),
   )
-  const knownBrands = new Set(await client.fetch<string[]>(`*[_type == "brand"]._id`))
+  const brands = await client.fetch<{_id: string; name: string}[]>(`*[_type == "brand"]{_id, name}`)
+  const knownBrands = new Set(brands.map((b) => b._id))
+  /** First known brand named in the text, e.g. "STIGA Edge Tape" → brand-stiga. Longest names first. */
+  const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const brandIn = (text: string) =>
+    [...brands]
+      .sort((a, b) => b.name.length - a.name.length)
+      .find((b) => new RegExp(`\\b${escapeRegExp(b.name)}\\b`, 'i').test(text))?._id
 
   let created = 0
   let skipped = 0
@@ -196,11 +259,40 @@ async function run() {
     // Shopify handles can contain characters like "®" that are invalid in Sanity ids/slugs.
     const handle = slugify(decodeURIComponent(p.handle))
     const baseId = `import-${handle}`
-    const docId = publish ? baseId : `drafts.${baseId}`
+    let docId = publish ? baseId : `drafts.${baseId}`
     if (!replace && (existing.has(baseId) || existing.has(`drafts.${baseId}`))) {
       console.log(`• skip (exists): ${p.title}`)
       skipped++
       continue
+    }
+    const sameName = existingNames.get(nameKey(p.title))
+    if (!replace && sameName && sameName !== baseId) {
+      console.log(`• skip (same name as ${sameName}): ${p.title}`)
+      skipped++
+      continue
+    }
+
+    /** The existing published product this one fills in as a draft (--draft-over-matches). */
+    let overId: string | undefined
+    const loose = draftOverMatches ? looseMatches.get(looseKey(p.title)) : undefined
+    if (loose) {
+      const [match] = loose
+      const reason =
+        loose.length > 1
+          ? `matches ${loose.length} existing products (${loose.join(', ')})`
+          : draftedOver.has(match)
+            ? `${match} was already filled in from "${draftedOver.get(match)}"`
+            : draftIds.has(`drafts.${match}`)
+              ? `${match} already has unpublished changes in Studio`
+              : undefined
+      if (reason) {
+        console.log(`• skip (${reason}): ${p.title}`)
+        skipped++
+        continue
+      }
+      overId = match
+      docId = `drafts.${match}`
+      draftedOver.set(match, p.title)
     }
 
     // Price: Shopify "compare at" price is the original price when on sale.
@@ -218,18 +310,24 @@ async function run() {
       .filter((o) => o.name !== 'Title' && !(o.values.length === 1 && o.values[0] === 'Default Title'))
       .map((o) => ({_type: 'productOption', _key: key(), name: o.name, values: o.values}))
 
-    const brandLabel = brandName ?? p.vendor
-    const brandId = brandLabel ? `brand-${slugify(brandLabel)}` : undefined
+    // Brand: --brand, else the Shopify vendor if it is a known brand (some shops put their own
+    // name there), else a brand named in the title, then the description, else the existing product's.
+    const existingDoc = overId ? await client.getDocument(overId) : undefined
+    const brandLabel = brandName
+    const brandId = brandLabel
+      ? `brand-${slugify(brandLabel)}`
+      : (brandIn(p.vendor) ?? brandIn(p.title) ?? brandIn(paragraphs.join(' ')) ??
+        (existingDoc?.brand as {_ref?: string} | undefined)?._ref)
 
     console.log(
-      `${dryRun ? '[dry-run] ' : ''}+ ${p.title} — Rs ${price}${salePrice ? ` (sale ${salePrice})` : ''} · ${p.images.length} photo(s) · ${specs.length} spec(s) · ${options.length} option(s)`,
+      `${dryRun ? '[dry-run] ' : ''}${overId ? `~ draft over ${overId}:` : '+'} ${p.title} — Rs ${price}${salePrice ? ` (sale ${salePrice})` : ''} · ${p.images.length} photo(s) · ${specs.length} spec(s) · ${options.length} option(s) · brand: ${brandId?.replace(/^brand-/, '') ?? 'NONE'}`,
     )
     if (dryRun) {
       created++
       continue
     }
 
-    if (brandId && !knownBrands.has(brandId)) {
+    if (brandLabel && brandId && !knownBrands.has(brandId)) {
       await client.createIfNotExists({
         _id: brandId,
         _type: 'brand',
@@ -257,24 +355,28 @@ async function run() {
       }
     }
 
+    // Drafting over an existing product keeps its web address, Featured and Sort order.
     await client.createOrReplace({
+      ...(existingDoc ?? {}),
       _id: docId,
       _type: 'product',
       name: p.title,
-      slug: {_type: 'slug', current: handle},
+      slug: existingDoc?.slug ?? {_type: 'slug', current: handle},
       category: {_type: 'reference', _ref: categoryId},
       ...(brandId ? {brand: {_type: 'reference', _ref: brandId}} : {}),
       price,
-      ...(salePrice ? {salePrice} : {}),
+      salePrice,
       images,
       shortDescription: shortDescriptionFrom(paragraphs),
       description: paragraphs.map(block),
       specs: specs.map((s) => ({_type: 'specItem', _key: key(), ...s})),
       options,
       inStock: p.variants.some((v) => v.available),
-      featured: false,
-      isNew: false,
+      featured: existingDoc?.featured ?? false,
     })
+    const savedId = overId ?? baseId
+    existing.add(savedId)
+    existingNames.set(nameKey(p.title), savedId)
     created++
   }
 

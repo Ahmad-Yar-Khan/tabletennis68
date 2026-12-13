@@ -163,13 +163,13 @@ export const product = defineType({
       description: 'Turn on to show this product in the "Featured" section of the home page.',
       initialValue: false,
     }),
+    // Retired: New Arrivals is now automatic (the most recently added products). Kept hidden only so
+    // older products that still store a value don't show an "Unknown field" warning. The website ignores it.
     defineField({
       name: 'isNew',
-      title: 'Show "New" badge',
+      title: 'Show "New" badge (no longer used)',
       type: 'boolean',
-      group: 'visibility',
-      description: 'Turn on for new arrivals. It adds a "New" badge and shows it under New Arrivals.',
-      initialValue: false,
+      hidden: true,
     }),
     defineField({
       name: 'sortOrder',
@@ -180,7 +180,7 @@ export const product = defineType({
         'Optional. Lower numbers appear first in lists, e.g. 1 before 10. Leave empty for the normal order.',
     }),
   ],
-  initialValue: {inStock: true, featured: false, isNew: false},
+  initialValue: {inStock: true, featured: false},
   orderings: [
     {title: 'Name (A–Z)', name: 'nameAsc', by: [{field: 'name', direction: 'asc'}]},
     {title: 'Price (low to high)', name: 'priceAsc', by: [{field: 'price', direction: 'asc'}]},

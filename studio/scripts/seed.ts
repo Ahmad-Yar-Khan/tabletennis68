@@ -77,7 +77,6 @@ type DemoProduct = {
   specs?: Record<string, string>
   inStock?: boolean
   featured?: boolean
-  isNew?: boolean
 }
 
 const HANDLE = ['FL', 'ST', 'AN']
@@ -106,7 +105,6 @@ const demoProducts: DemoProduct[] = [
     category: 'Accessories',
     brand: 'DHS',
     price: 4800,
-    isNew: true,
     shortDescription:
       'Popular Chinese-style racket with tacky Hurricane rubber. Lots of spin at a fair price.',
     description: [
@@ -243,7 +241,6 @@ const demoProducts: DemoProduct[] = [
     category: 'Rubbers',
     brand: 'Xiom',
     price: 11000,
-    isNew: true,
     shortDescription:
       'Tensor rubber with a medium-hard sponge. Fast, spinny and easy to play with.',
     description: [
@@ -289,7 +286,6 @@ const demoProducts: DemoProduct[] = [
     category: 'Accessories',
     brand: 'Butterfly',
     price: 22000,
-    isNew: true,
     featured: true,
     shortDescription:
       'Lightweight table tennis shoes with a grippy sole for fast footwork and stable stops.',
@@ -323,7 +319,6 @@ const demoProducts: DemoProduct[] = [
     category: 'Accessories',
     brand: 'Joola',
     price: 165000,
-    isNew: true,
     shortDescription:
       'Full-size foldable indoor table with net set included. Great for homes and clubs.',
     description: [
@@ -366,7 +361,6 @@ const products = demoProducts.map((p, index) => {
     })),
     inStock: p.inStock ?? true,
     featured: p.featured ?? false,
-    isNew: p.isNew ?? false,
     sortOrder: index + 1,
   }
 })

@@ -267,7 +267,6 @@ async function run() {
       options,
       inStock: true,
       featured: false,
-      isNew: false,
     })
     created++
   }

@@ -6,18 +6,13 @@ import { ShopByCategory } from "@/components/home/ShopByCategory";
 import { WhyBuyFromUs } from "@/components/home/WhyBuyFromUs";
 import { getSiteContent } from "@/lib/sanity/content";
 
-const MAX_NEW = 8;
 const MAX_FEATURED = 8;
 
 /** Home page. All data is fetched once at build time and passed down; empty sections hide themselves. */
 export default async function Home() {
-  const { banners, products, categories, brands, settings } =
+  const { banners, products, newArrivals, categories, brands, settings } =
     await getSiteContent();
 
-  const newArrivals = products
-    .filter((p) => p.isNew)
-    .sort((a, b) => b._createdAt.localeCompare(a._createdAt))
-    .slice(0, MAX_NEW);
   // Already in the owner's sort order from the query.
   const featured = products.filter((p) => p.featured).slice(0, MAX_FEATURED);
   // Skip empty categories/brands so no tile leads to an empty page.

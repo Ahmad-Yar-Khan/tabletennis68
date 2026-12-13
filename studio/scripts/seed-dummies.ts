@@ -47,7 +47,6 @@ type Dummy = {
   options?: Record<string, string[]>
   specs?: Record<string, string>
   featured?: boolean
-  isNew?: boolean
 }
 
 const dummies: Dummy[] = [
@@ -81,7 +80,6 @@ const dummies: Dummy[] = [
     category: 'accessories',
     art: 'ball',
     price: 1800,
-    isNew: true,
     shortDescription: 'Dummy product. 40+ mm 3-star match balls. Price is for a pack of 3.',
     description: ['This is a sample product to show how balls appear on the website.'],
     options: {Pack: ['3 balls', '6 balls', '12 balls']},
@@ -92,7 +90,6 @@ const dummies: Dummy[] = [
     category: 'accessories',
     art: 'grip',
     price: 1500,
-    isNew: true,
     shortDescription: 'Dummy product. Edge tape and rubber cleaner to look after your racket.',
     description: ['This is a sample product to show how accessories appear on the website.'],
     options: {Colour: ['Red', 'Black']},
@@ -115,7 +112,6 @@ const dummies: Dummy[] = [
     art: 'bag',
     price: 2500,
     salePrice: 1999,
-    isNew: true,
     shortDescription: 'Dummy product. Padded zip case for one racket and spare balls.',
     description: ['This is a sample product to show how bags and cases appear on the website.'],
     options: {Colour: ['Black', 'Red']},
@@ -174,7 +170,6 @@ async function seedDummies() {
       })),
       inStock: true,
       featured: d.featured ?? false,
-      isNew: d.isNew ?? false,
     })
     console.log(`• ${d.name}`)
   }
