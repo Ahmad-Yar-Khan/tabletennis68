@@ -53,6 +53,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Fetched once at build time; every page gets the same header/footer data.
   const { settings, categories, brands } = await getSiteContent();
+  const navBrands = brands.filter((b) => b.productCount > 1);
   const shopName = settings?.shopName || "tabletennis68";
 
   return (
@@ -70,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               Skip to content
             </a>
             <AnnouncementBar text={settings?.announcementText} />
-            <Header categories={categories} brands={brands} settings={settings} />
+            <Header categories={categories} brands={navBrands} settings={settings} />
             <main id="main" className="flex-1">
               {children}
             </main>
